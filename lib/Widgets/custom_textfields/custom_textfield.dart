@@ -2,102 +2,196 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextField extends StatelessWidget {
-  final TextEditingController? controller;
-  final String? hintText;
+  final EdgeInsetsGeometry? contentPadding;
+  final TextEditingController controller;
+  final String hintText;
   final String? labelText;
+
+  final TextInputType keyboardType;
+  final TextInputAction? textInputAction;
+
+  final ValueChanged<String>? onChanged;
+  final String? errorText;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
+
+  final Widget? prefix;
+  final Widget? suffixIcon;
+  final VoidCallback? onPrefixTap;
+  final VoidCallback? onSuffixTap;
+
+  final bool readOnly;
+  final bool isEnabled;
+  final VoidCallback? onTap;
+  final bool obscureText;
+  final TextCapitalization textCapitalization;
+
+  final int? maxLines;
+
+  final double borderRadius;
+  final BorderSide? focusedBorderSide;
+
   final TextStyle? hintStyle;
   final TextStyle? labelStyle;
-  final IconData? prefixIcon;
-  final IconData? suffixIcon;
-  final Color? fillColor;
-  final double borderRadius;
-  final double contentPadding;
-  final bool isPassword;
-  final bool isEnabled;
-  final int? maxLines;
-  final TextInputAction? textInputAction;
-  final TextInputType? keyboardType;
-  final BorderSide? focusedBorderSide;
-  final Function(String)? onChanged;
-  final Function()? onTapSuffixIcon;
-  final Function()? onTapPrefixIcon;
 
-   CustomTextField({
+  const CustomTextField({
     super.key,
-    this.controller,
-    this.hintText,
+    required this.controller,
+    required this.hintText,
     this.labelText,
+    this.keyboardType = TextInputType.text,
+    this.textInputAction,
+    this.onChanged,
+    this.contentPadding,
+    this.errorText,
+    this.maxLength,
+    this.inputFormatters,
+    this.prefix,
+    this.obscureText = false,
+    this.suffixIcon,
+    this.onPrefixTap,
+    this.onSuffixTap,
+    this.readOnly = false,
+    this.isEnabled = true,
+    this.onTap,
+    this.maxLines = 1,
+    this.textCapitalization = TextCapitalization.words,
+    this.borderRadius = 24,
+    this.focusedBorderSide,
     this.hintStyle,
     this.labelStyle,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.fillColor,
-    this.borderRadius = 8.0,
-    this.contentPadding = 16.0,
-    this.isPassword = false,
-    this.isEnabled = true,
-    this.maxLines = 1,
-    this.onChanged,
-    this.onTapSuffixIcon,
-    this.onTapPrefixIcon,
-    this.textInputAction,
-    this.keyboardType,
-    this.focusedBorderSide,
   });
 
   @override
   Widget build(BuildContext context) {
+    final borderRadiusValue = BorderRadius.circular(borderRadius);
+
     return TextFormField(
-      textInputAction: textInputAction ?? TextInputAction.next,
-      keyboardType: keyboardType ?? TextInputType.text,
       controller: controller,
-      obscureText: isPassword,
-      enabled: isEnabled,
-      maxLines: maxLines,
+      textCapitalization: textCapitalization,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction ?? TextInputAction.next,
+      maxLength: maxLength,
       onChanged: onChanged,
+      onTap: onTap,
+      obscureText: obscureText,
+      readOnly: readOnly,
+      enabled: isEnabled,
+      maxLines: obscureText ? 1 : maxLines,
+      inputFormatters: inputFormatters,
+      onTapOutside: (_) {
+        FocusManager.instance.primaryFocus?.unfocus();
+      },
+      style: TextStyle(
+        color: context.text,
+        fontSize: 14,
+      ),
       decoration: InputDecoration(
-        hintText: hintText ?? 'Enter text...',
+        hintText: hintText,
         labelText: labelText,
-        hintStyle: hintStyle ?? const TextStyle(color: Colors.grey),
-        labelStyle: labelStyle ?? const TextStyle(color: Colors.black),
+
+        hintStyle: hintStyle ??
+            TextStyle(
+              color: context.hint,
+              fontSize: 14,
+            ),
+
+        labelStyle: labelStyle ??
+            TextStyle(
+              color: context.secText,
+              fontSize: 14,
+            ),
+
+        errorText: errorText,
+        counterText: maxLength != null ? '' : null,
+
         filled: true,
-        
-        fillColor: fillColor ?? Colors.grey.shade200,
-        contentPadding: EdgeInsets.all(contentPadding),
-        prefixIcon: prefixIcon != null
-            ? GestureDetector(
-                onTap: onTapPrefixIcon,
-                child:  Icon(prefixIcon, color: Colors.grey),
-              )
-            : null,
-        suffixIcon: suffixIcon != null
-            ? GestureDetector(
-                onTap: onTapSuffixIcon,
-                child: Icon(suffixIcon, color: Colors.grey),
-              )
-            : null,
+        fillColor: context.textFieldBg,
+
+        contentPadding: contentPadding ??
+            const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+
+        // Prefix
+        prefixIcon: prefix == null
+            ? null
+            : InkWell(
+                onTap: onPrefixTap,
+                borderRadius: borderRadiusValue,
+                child: prefix,
+              ),
+
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 48,
+          minHeight: 48,
+        ),
+
+        // Suffix
+        suffixIcon: suffixIcon == null
+            ? null
+            : InkWell(
+                onTap: onSuffixTap,
+                borderRadius: borderRadiusValue,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: suffixIcon,
+                ),
+              ),
+
+        // Borders
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: borderRadiusValue,
           borderSide: BorderSide.none,
         ),
+
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderRadius: borderRadiusValue,
+          borderSide: BorderSide(
+            color: context.border,
+            width: 1,
+          ),
         ),
+
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide:
-              focusedBorderSide ?? BorderSide(color: Colors.blue, width: 1.5),
+          borderRadius: borderRadiusValue,
+          borderSide: focusedBorderSide ??
+              BorderSide(
+                color: context.border,
+                width: 1,
+              ),
         ),
+
         disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderRadius: borderRadiusValue,
+          borderSide: BorderSide(
+            color: context.border,
+            width: 1,
+          ),
         ),
+
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: Colors.red),
+          borderRadius: borderRadiusValue,
+          borderSide: BorderSide(
+            color: context.error,
+          ),
+        ),
+
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: borderRadiusValue,
+          borderSide: BorderSide(
+            color: context.error,
+            width: 1,
+          ),
+        ),
+
+        errorStyle: TextStyle(
+          color: context.error,
+          fontSize: 12,
         ),
       ),
     );
   }
 }
+
